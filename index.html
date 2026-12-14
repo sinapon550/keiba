@@ -30,6 +30,18 @@
   .meta{font-size:.78rem;color:#6b7785}
   .res{font-size:.78rem;margin-top:7px;padding-top:7px;border-top:1px dashed #dfe5e0;color:#374151}
   .note{margin-top:18px;background:#fff;border-radius:14px;padding:12px 14px;font-size:.8rem;line-height:1.75;color:#4b5563}
+  .cal{background:#fff;border-radius:16px;padding:12px 12px 14px;margin-bottom:11px;box-shadow:0 3px 12px rgba(20,60,30,.12)}
+  .calhead{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+  .calhead button{width:48px;height:44px;border:0;border-radius:12px;background:#eef4ef;font-size:1rem;color:#1d6b38}
+  #calttl{font-weight:800;font-size:1.05rem}
+  .calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+  .calw{text-align:center;font-size:.72rem;color:#6b7785;padding:2px 0}
+  .cald{height:44px;display:flex;align-items:center;justify-content:center;font-size:.9rem;color:#9aa5b1;border:0;background:none;border-radius:12px;font-family:inherit}
+  button.cald.on{background:#1d6b38;color:#fff;font-weight:800}
+  button.cald.on.yo{background:#fff;color:#1d6b38;border:2px dashed #1d6b38}
+  .calpick{margin-top:10px;font-size:.84rem;color:#4b5563;line-height:1.6}
+  .callink{display:block;margin-top:8px;padding:12px 14px;border-radius:12px;background:#eef4ef;color:#1d6b38;font-weight:800;text-decoration:none}
+  .calyotei{display:block;margin-top:8px;padding:12px 14px;border-radius:12px;border:2px dashed #b9c6bc;color:#4b5563}
   footer{color:#8a96a3;text-align:center;font-size:.72rem;margin-top:14px}
 </style>
 </head>
@@ -48,6 +60,17 @@
     ・格の札：中央 GⅠ=gr／地方 JpnI=gr chiho／海外 G1=gr kaigai
     ・載せるのはG1のみ（中央・地方・日本で買える海外）
   -->
+  <!-- CAL-START カレンダー（下のカードの .meta の日付を読んで自動で作る。予定のみ YOTEI に手で足す） -->
+  <div class="cal" id="cal">
+    <div class="calhead">
+      <button type="button" id="calprev" aria-label="前の月">◀</button>
+      <div id="calttl"></div>
+      <button type="button" id="calnext" aria-label="次の月">▶</button>
+    </div>
+    <div class="calgrid" id="calgrid"></div>
+    <div class="calpick" id="calpick">🟢の日を押すとその日のレースが下に出ます</div>
+  </div>
+  <!-- CAL-END -->
     <a class="race" href="matome2026.html">
       <div class="top"><span class="chip etc">まとめ</span><span class="day">12/14(月)更新</span></div>
       <div class="nm">2026年の予想 これまでのまとめ</div>
@@ -58,7 +81,7 @@
       <div class="top"><span class="chip etc">反省</span><span class="day">12/14(月)更新</span></div>
       <div class="nm">2026年 予想の反省と改善案</div>
       <div class="meta">レースごとの「外した理由」と「次からこう変える」</div>
-      <div class="res">香港国際競走の反省まで</div>
+      <div class="res">17レースを数え直した「決定版のやり方」つき</div>
     </a>
     <a class="race" href="hjf2026.html">
       <div class="top"><span class="chip ans">答え合わせ済み</span><span class="chip gr">GⅠ</span><span class="day">12/13(日)</span></div>
@@ -154,5 +177,49 @@
   </div>
   <footer>sinapon550 / keiba</footer>
 </div>
+<!-- CALJS-START -->
+  <script>
+  (function(){
+    var YOTEI=[{d:'2026-12-27',n:'有馬記念（中山・ページは準備中）'}];
+    var map={};
+    document.querySelectorAll('a.race').forEach(function(a){
+      var m=(a.querySelector('.meta')||{}).textContent||'';
+      var r=m.match(/(\d{4})\/(\d{2})\/(\d{2})/); if(!r)return;
+      var k=r[1]+'-'+r[2]+'-'+r[3];
+      (map[k]=map[k]||[]).push({n:a.querySelector('.nm').textContent,h:a.getAttribute('href')});
+    });
+    YOTEI.forEach(function(y){ if(!map[y.d]) (map[y.d]=[]).push({n:y.n,h:''}); });
+    var now=new Date(), y=now.getFullYear(), mo=now.getMonth();
+    var grid=document.getElementById('calgrid'), ttl=document.getElementById('calttl'), pick=document.getElementById('calpick');
+    function p2(n){return (n<10?'0':'')+n}
+    function show(k){
+      var d=k.split('-'), html='<b>'+(+d[1])+'月'+(+d[2])+'日</b>';
+      map[k].forEach(function(x){
+        html+= x.h ? '<a class="callink" href="'+x.h+'">'+x.n+' ›</a>' : '<span class="calyotei">'+x.n+'</span>';
+      });
+      pick.innerHTML=html;
+    }
+    function draw(){
+      ttl.textContent=y+'年'+(mo+1)+'月';
+      var h='';
+      ['日','月','火','水','木','金','土'].forEach(function(w){h+='<div class="calw">'+w+'</div>'});
+      var first=new Date(y,mo,1).getDay(), last=new Date(y,mo+1,0).getDate();
+      for(var i=0;i<first;i++)h+='<div></div>';
+      for(var d=1;d<=last;d++){
+        var k=y+'-'+p2(mo+1)+'-'+p2(d);
+        if(map[k]){
+          var yo=map[k].every(function(x){return !x.h});
+          h+='<button type="button" class="cald on'+(yo?' yo':'')+'" data-k="'+k+'">'+d+'</button>';
+        }else h+='<div class="cald">'+d+'</div>';
+      }
+      grid.innerHTML=h;
+      grid.querySelectorAll('button').forEach(function(b){b.onclick=function(){show(b.getAttribute('data-k'))}});
+    }
+    document.getElementById('calprev').onclick=function(){mo--;if(mo<0){mo=11;y--}draw()};
+    document.getElementById('calnext').onclick=function(){mo++;if(mo>11){mo=0;y++}draw()};
+    draw();
+  })();
+  </script>
+<!-- CALJS-END -->
 </body>
 </html>
