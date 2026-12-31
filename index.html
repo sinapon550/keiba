@@ -42,6 +42,11 @@
   .calpick{margin-top:10px;font-size:.84rem;color:#4b5563;line-height:1.6}
   .callink{display:block;margin-top:8px;padding:12px 14px;border-radius:12px;background:#eef4ef;color:#1d6b38;font-weight:800;text-decoration:none}
   .calyotei{display:block;margin-top:8px;padding:12px 14px;border-radius:12px;border:2px dashed #b9c6bc;color:#4b5563}
+  .d3{background:#fff;border-radius:16px;padding:14px 16px;margin-bottom:11px;box-shadow:0 3px 12px rgba(20,60,30,.12)}
+  .d3t{font-size:1.05rem;font-weight:800}
+  .d3s{font-size:.8rem;color:#5b6672;margin:3px 0 10px}
+  .d3g{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .d3g a{display:flex;align-items:center;justify-content:center;min-height:46px;border-radius:12px;background:#1d6b38;color:#fff;font-weight:800;font-size:.95rem;text-decoration:none}
   footer{color:#8a96a3;text-align:center;font-size:.72rem;margin-top:14px}
 </style>
 </head>
@@ -53,7 +58,7 @@
 
 <div class="wrap">
   <!--
-    1レース＝下の a.race を1つ。新しいレースは一番上に足す。
+    1レース＝下の a.race を1つ。新しいレースは一番上（D3-END のすぐ下）に足す。
     ・a の開きタグは class="race" と href の2つのみ・この順のまま変えない（gi_weekend_line.py がこの形で探す。このメモに開きタグそのものを書かないこと）
     ・.meta にはレース日を 2026/11/29 のように月日2けたで必ず書く
     ・状態の札：材料版=zai／枠順確定版・前日版・当日版=kaku／答え合わせ済み=ans／それ以外=etc
@@ -71,6 +76,19 @@
     <div class="calpick" id="calpick">🟢の日を押すとその日のレースが下に出ます</div>
   </div>
   <!-- CAL-END -->
+  <!-- D3-START 3Dの競馬場の入口（新しいレースのカードはこの下に足す） -->
+  <div class="d3">
+    <div class="d3t">🎬 3Dの競馬場</div>
+    <div class="d3s">見本の馬が走ります</div>
+    <div class="d3g">
+      <a href="3d/tokyo.html">東京</a>
+      <a href="3d/nakayama.html">中山</a>
+      <a href="3d/hanshin.html">阪神</a>
+      <a href="3d/kyoto.html">京都</a>
+      <a href="3d/chukyo.html">中京</a>
+    </div>
+  </div>
+  <!-- D3-END -->
     <a class="race" href="toudai2026.html">
       <div class="top"><span class="chip kaku">当日最終版</span><span class="chip gr chiho">地方 GI</span><span class="day">12/29(火)</span></div>
       <div class="nm">東京大賞典</div>
@@ -99,7 +117,7 @@
       <div class="top"><span class="chip kaku">当日最終版</span><span class="chip gr chiho">地方 JpnI</span><span class="day">12/16(水)</span></div>
       <div class="nm">全日本2歳優駿</div>
       <div class="meta">2026/12/16(水) 20:10 川崎・ダ1600m</div>
-      <div class="res">◎ウィンターブリーズ ○ルースアグレッシブ ▲エランヴィータ（馬場は重）</div>
+      <div class="res">◎ウィンターブリーズ ○ルースアグレッシブ ▲エランヴィータ ／ 重馬場の当日最終版</div>
     </a>
     <a class="race" href="matome2026.html">
       <div class="top"><span class="chip etc">まとめ</span><span class="day">12/26(土)更新</span></div>
